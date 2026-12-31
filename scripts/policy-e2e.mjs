@@ -436,15 +436,23 @@ try {
   await bulletin.locator("dialog .newsStrip .newsItem").first().waitFor();
   await bulletin.close();
   const multi = await login("citizen");
+  const composer = multi.locator("#composer");
+  await composer.fill(
+    "There are potholes on the road and broken streetlights near Nanded",
+  );
+  await composer.press("Enter");
   await multi
-    .locator("#composer")
-    .fill("Pothole on a dark road in Nanded affecting 9 people");
-  await multi.locator("#composer").press("Enter");
-  await multi
-    .locator(".teamChoice")
-    .getByRole("button", { name: /streetlight/ })
-    .click();
-  await multi.getByRole("button", { name: "Save changes" }).click();
+    .getByText("How many people are affected?", { exact: true })
+    .last()
+    .waitFor();
+  await composer.fill("10 people");
+  await composer.press("Enter");
+  const teams = multi.locator(".chatTeams");
+  await teams.getByText(/Roads & public works/).waitFor();
+  await teams.getByText(/Electricity & lighting/).waitFor();
+  await multi.screenshot({ path: ".cache/proof/chat-teams.png" });
+  await teams.getByRole("button", { name: "Include both teams" }).click();
+  await teams.getByText("Teams saved").waitFor();
   await multi.getByRole("button", { name: "Confirm and submit" }).click();
   await multi.locator(".notifiedTeams").first().waitFor();
   assert.ok(

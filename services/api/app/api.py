@@ -47,6 +47,7 @@ from .domain import (
     owned,
     require,
     scoped_chat,
+    snapshot,
     submit,
     view,
 )
@@ -325,6 +326,55 @@ async def draft(id: str, body: Draft, db=DB, u=AUTH):
         dict(text=i18n.t("saved", lang), mode="saved", lang=lang),
     )
     return saved
+
+
+class TeamChoice(Input):
+    version: int
+    selected_services: list[Literal["water", "electric", "road", "drainage"]] = Field(
+        min_length=1, max_length=4
+    )
+
+
+@router.put("/intake/sessions/{id}/teams")
+async def choose_teams(id: str, body: TeamChoice, db=DB, u=AUTH):
+    # A choice must not rewrite masked text, consent, policy answers or evidence.
+    chat = await scoped_chat(db, u, id, finalize=True)
+    options = chat.draft.get("dept_clarification")
+    require(
+        options
+        and chat.version == body.version
+        and chat.pack == await current(db)
+        and not chat.draft.get("missing")
+        and not chat.draft.get("risk")
+        and not await db.scalar(select(Case.id).where(Case.chat == id))
+        and not await db.scalar(select(Support.id).where(Support.chat == id)),
+        409,
+        "Refresh the draft",
+    )
+    offered = [item["service"] for item in options["candidates"]]
+    selected = set(body.selected_services)
+    require(
+        options["primary"] in selected and selected.issubset(offered),
+        422,
+        "Choose available teams",
+    )
+    confirmed = [name for name in offered if name in selected]
+    chat.draft = dict(
+        chat.draft,
+        selected_services=confirmed,
+        dept_clarification=dict(options, confirmed=confirmed),
+    )
+    chat.version += 1
+    result = snapshot(chat)
+    await emit(db, chat, "draft", result)
+    lang = chat.draft.get("lang", "en")
+    await emit(
+        db,
+        chat,
+        "message.delta",
+        dict(text=i18n.t("saved", lang), mode="saved", lang=lang),
+    )
+    return result
 
 
 @router.post("/intake/sessions/{id}/confirm")

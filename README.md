@@ -14,7 +14,13 @@
 
 **[Open the traceability archive](https://civicresolve-hackfusion.paddedbarracuda128.chatgpt.site/archive.html)** · [Live monitoring](https://civicresolve-hackfusion.paddedbarracuda128.chatgpt.site/) · [Watch the 2m 26s demo](https://civicresolve-hackfusion.paddedbarracuda128.chatgpt.site/demo.mp4) · [Verify the run](docs/monitoring.md)
 
-[Run the demo](#run-the-demo) · [Walkthrough](#walkthrough) · [Privacy](#privacy-and-case-controls) · [Benchmarks](#benchmarks) · [Engineering](#engineering-guide) · [Testing](#testing-and-packaging)
+[Run the demo](#run-the-demo) · [Setup guide](docs/setup.md) · [Architecture](docs/architecture.md) · [Walkthrough](#walkthrough) · [Privacy](#privacy-and-case-controls) · [Benchmarks](#benchmarks) · [Engineering](#engineering-guide) · [Testing](#testing-and-packaging)
+
+## System architecture
+
+[![CivicResolve — Nanded System Architecture showing Clients, API & Safety Boundary, AI Layer, Policy & Fieldwork Engine, Data & Async Workers, and Alerts & Observability](docs/images/system-architecture.png)](docs/images/system-architecture.png)
+
+See the [installation & setup guide](docs/setup.md) and [architecture notes](docs/architecture.md) for prerequisites, environment flags, Policy Lab (`:4180`), and troubleshooting.
 
 ## Demo screenshots
 

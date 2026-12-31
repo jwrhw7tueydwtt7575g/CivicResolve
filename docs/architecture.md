@@ -4,6 +4,10 @@
 
 ## 1. High-Level Architecture
 
+![CivicResolve — Nanded System Architecture](images/system-architecture.png)
+
+*Full step-by-step installation, environment flags, and Policy Lab setup: [setup.md](setup.md).*
+
 ```mermaid
 flowchart LR
   subgraph Clients

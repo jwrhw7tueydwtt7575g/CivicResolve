@@ -1375,6 +1375,13 @@ async def intake_message(id, body, db, u, call: HelplineDraft | None = None):
         await emit(db, chat, "draft", snapshot(chat))
     else:
         await edit(db, u, chat, d, estimate=estimate)
+        if (
+            not call
+            and chat.draft.get("dept_clarification")
+            and not chat.draft.get("selected_services")
+        ):
+            reply = i18n.t("choose_teams", lang)
+            phraser = None
     candidates = []
     if not call:
         try:

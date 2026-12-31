@@ -607,3 +607,47 @@ async def test_live_news_survives_pack_changes(area, monkeypatch):
                 for item in items
                 if item["source_url"] == fields["source_url"]
             ] == [saved.id]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "potholes on the road, and the streetlights are broken near Nanded",
+        "There are potholes on the road and broken streetlights near Nanded.",
+    ],
+)
+async def test_chat_team_followup(area, text):
+    chat, first = await session(area, text)
+    path = f"intake/sessions/{chat}/"
+    second = (
+        (
+            await area.post(
+                path + "messages", json=dict(text="10 people", version=first["version"])
+            )
+        )
+        .raise_for_status()
+        .json()
+    )
+    draft = second["draft"]
+    choices = draft["dept_clarification"]
+    assert {x["service"] for x in choices["candidates"]} == {"road", "electric"}
+    async with sessions() as db:
+        last = await db.scalar(
+            select(Event)
+            .where(Event.chat == chat, Event.kind == "message.delta")
+            .order_by(Event.seq.desc())
+        )
+        assert "Which teams" in last.payload["text"]
+    body = dict(version=second["version"], selected_services=["road", "electric"])
+    assert (
+        await area.put(path + "teams", json=body | dict(selected_services=["water"]))
+    ).status_code == 422
+    saved = (await area.put(path + "teams", json=body)).raise_for_status().json()
+    assert saved["draft"]["description"] == draft["description"]
+    assert (await area.put(path + "teams", json=body)).status_code == 409
+    receipt = (
+        (await area.post(path + "confirm", json=intent(saved["version"])))
+        .raise_for_status()
+        .json()
+    )
+    assert len(receipt["notified_depts"]) == 2

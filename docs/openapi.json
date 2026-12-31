@@ -4422,6 +4422,58 @@
           }
         }
       }
+    },
+    "/api/v1/intake/sessions/{id}/teams": {
+      "put": {
+        "summary": "Choose Teams",
+        "operationId": "choose_teams_api_v1_intake_sessions__id__teams_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamChoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6514,6 +6566,36 @@
           "operation"
         ],
         "title": "Send"
+      },
+      "TeamChoice": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "selected_services": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "water",
+                "electric",
+                "road",
+                "drainage"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Selected Services"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "selected_services"
+        ],
+        "title": "TeamChoice"
       }
     },
     "securitySchemes": {

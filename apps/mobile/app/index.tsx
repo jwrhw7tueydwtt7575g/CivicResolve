@@ -5,6 +5,7 @@ import {
   newsLabel,
   reportLabels,
   useImpact,
+  useChatTeams,
   type PhotoCheck,
 } from "@civic/contracts";
 import { Lab, Assisted, PolicyCase } from "../Lab";
@@ -2667,6 +2668,7 @@ function Connected({ endpoint }: { endpoint: string }) {
     tl = threadLabels[lang],
     ticket = c.ticket,
     events = conversationEvents(c.events, c.chat);
+  const chatTeams = useChatTeams(c, lang);
   function areaSummary(payload: Activity["payload"]) {
     return [
       t[48] + ": " + activeUpdates(payload),
@@ -3598,6 +3600,28 @@ function Connected({ endpoint }: { endpoint: string }) {
               ListFooterComponent={
                 <View style={{ gap: 10 }}>
                   {c.busy && <Orb active />}
+                  {chatTeams && (
+                    <View style={s.card}>
+                      <Text style={s.fieldLabel}>{chatTeams.heading}</Text>
+                      {chatTeams.items.map((item) => (
+                        <Button
+                          key={item.service}
+                          title={(item.checked ? "✓ " : "○ ") + item.label}
+                          disabled={chatTeams.disabled || item.primary}
+                          press={item.toggle}
+                        />
+                      ))}
+                      <Text style={s.sub}>{chatTeams.hint}</Text>
+                      {!chatTeams.saved && (
+                        <Button
+                          primary
+                          disabled={chatTeams.disabled}
+                          title={chatTeams.action}
+                          press={chatTeams.save}
+                        />
+                      )}
+                    </View>
+                  )}
                   {!ticket &&
                     !pending &&
                     c.current &&

@@ -1,5 +1,11 @@
 import { useState, useEffect } from "react";
-import type { Client, PhotoCheck, ImpactScore, NewsItem } from "./index";
+import type {
+  Service,
+  Client,
+  PhotoCheck,
+  ImpactScore,
+  NewsItem,
+} from "./index";
 import { words, type Locale } from "./lab.ts";
 
 export function signalLabels(lang: Locale) {
@@ -210,5 +216,90 @@ export function useImpact(c: Client, dirty: boolean) {
       ? (h.draft.impact ?? (score?.key === key ? score.value : undefined))
       : undefined,
     finished: score?.key === key,
+  };
+}
+
+export function useChatTeams(c: Client, lang: Locale) {
+  const t = words(lang),
+    h = c.current,
+    draft = h?.draft,
+    options = draft?.dept_clarification;
+  const [choice, setChoice] = useState<{ key: string; values: Service[] }>();
+  if (
+    !h ||
+    !draft ||
+    !options ||
+    draft.missing?.length ||
+    c.ticket ||
+    c.isLocal ||
+    c.pending.some((p) => p.op.local === h.chat)
+  )
+    return null;
+  const key = h.chat + "/" + h.version;
+  const names = {
+    road: t(
+      "Roads & public works",
+      "रस्ते व सार्वजनिक बांधकाम",
+      "सड़क और लोक निर्माण",
+    ),
+    electric: t("Electricity & lighting", "वीज व पथदिवे", "बिजली और स्ट्रीट लाइट"),
+    water: t("Water supply", "पाणीपुरवठा", "जल आपूर्ति"),
+    drainage: t("Drainage", "जलनिस्सारण", "जल निकासी"),
+  };
+  const selected =
+    choice?.key === key
+      ? choice.values
+      : (draft.selected_services ?? options.confirmed);
+  const saved = !!draft.selected_services && choice?.key !== key;
+  const disabled = c.busy || !c.online;
+  return {
+    disabled,
+    saved,
+    heading: saved
+      ? t("Teams saved", "पथके जतन केली", "टीमें सहेजी गईं")
+      : t("Choose departments", "विभाग निवडा", "विभाग चुनें"),
+    items: options.candidates.map(({ service, dept }) => {
+      const primary = service === options.primary,
+        checked = selected.includes(service);
+      return {
+        service,
+        primary,
+        checked,
+        label:
+          names[service] +
+          " · " +
+          dept +
+          (primary ? " · " + signalLabels(lang).primary : ""),
+        toggle: () => {
+          if (!primary)
+            setChoice({
+              key,
+              values: checked
+                ? selected.filter((v) => v !== service)
+                : [...selected, service],
+            });
+        },
+      };
+    }),
+    hint: draft.ai_review_required
+      ? signalLabels(lang).review
+      : t(
+          "Choosing teams saves your draft. Submit separately.",
+          "पथके निवडल्यावर मसुदा जतन होईल. तक्रार वेगळी सादर करा.",
+          "टीमें चुनने से मसौदा सहेजा जाएगा। अलग से जमा करें।",
+        ),
+    action:
+      selected.length === 2 && options.candidates.length === 2
+        ? t("Include both teams", "दोन्ही पथके निवडा", "दोनों टीमें चुनें")
+        : t("Save team selection", "पथके जतन करा", "टीमें सहेजें"),
+    save: () =>
+      c.run(async () => {
+        await c.request(
+          "intake/sessions/" + h.chat + "/teams",
+          { version: h.version, selected_services: selected },
+          "PUT",
+        );
+        await c.refresh();
+      }),
   };
 }

@@ -16,6 +16,7 @@ import {
   words,
   reportLabels,
   signalLabels,
+  useChatTeams,
   useProof,
   usePassport,
   useDelay,
@@ -2991,6 +2992,7 @@ function App() {
   useEffect(() => {
     if (c.auth) toggle(c.auth.role === "citizen" && innerWidth > 850);
   }, [c.auth?.account]);
+  const chatTeams = useChatTeams(c, lang);
   const end = useRef<HTMLDivElement>(null);
   const spoken = useRef(0);
   useEffect(() => {
@@ -3729,6 +3731,38 @@ function App() {
                                 ) : null,
                               )}
                             </div>
+                            {chatTeams && (
+                              <section
+                                className="signalBox chatTeams"
+                                aria-label={chatTeams.heading}
+                              >
+                                <strong>{chatTeams.heading}</strong>
+                                {chatTeams.items.map((item) => (
+                                  <label key={item.service}>
+                                    <input
+                                      type="checkbox"
+                                      checked={item.checked}
+                                      disabled={
+                                        item.primary || chatTeams.disabled
+                                      }
+                                      onChange={item.toggle}
+                                    />
+                                    {item.label}
+                                  </label>
+                                ))}
+                                <small>{chatTeams.hint}</small>
+                                {!chatTeams.saved && (
+                                  <button
+                                    type="button"
+                                    className="primary"
+                                    disabled={chatTeams.disabled}
+                                    onClick={chatTeams.save}
+                                  >
+                                    {chatTeams.action}
+                                  </button>
+                                )}
+                              </section>
+                            )}
                             {!c.ticket &&
                             c.current &&
                             needsAreaPin(c.current.draft, c.catalog?.items) &&
