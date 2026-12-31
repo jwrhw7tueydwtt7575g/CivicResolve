@@ -1081,6 +1081,15 @@ summary {
   background: var(--paper);
   color: var(--mute);
 }
+.modePill.mode-out_of_scope {
+  display: flex;
+  background: #f1f5f9;
+  color: #475569;
+}
+/* The desktop mounts an empty form even for conversations without a draft. */
+.chatCol:has(.botBubble:last-child .mode-out_of_scope) + .intakePane {
+  display: none;
+}
 .suggestions button {
   display: grid;
   align-content: start;

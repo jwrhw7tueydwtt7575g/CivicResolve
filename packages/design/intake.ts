@@ -433,6 +433,7 @@ const MODE_LABELS: Record<string, [string, string, string]> = {
   join: ["Similar issues", "सारख्या तक्रारी", "समान शिकायतें"],
   report: ["Report a problem", "तक्रार नोंदवा", "शिकायत दर्ज करें"],
   help: ["How to ask", "काय विचारू शकता", "क्या पूछ सकते हैं"],
+  out_of_scope: ["Outside civic scope", "नागरी सेवेबाहेर", "नागरिक सेवा से बाहर"],
   vision: ["From photo", "फोटोवरून", "फ़ोटो से"],
   case: ["Case status", "तक्रार स्थिती", "शिकायत स्थिति"],
   policy: ["Service timelines", "सेवा कालमर्यादा", "सेवा समयसीमा"],

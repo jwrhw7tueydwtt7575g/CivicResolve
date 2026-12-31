@@ -366,6 +366,11 @@ REPLIES: dict[str, dict[str, str]] = {
         "mr": "लोकांनी नोंदवलेल्या समस्या कोणत्या परिसरासाठी पाहू?",
         "hi": "लोगों द्वारा दर्ज समस्याएँ किस क्षेत्र के लिए देखूँ?",
     },
+    "out_of_scope": {
+        "en": "Sorry, CivicResolve can only help with civic issues, area status, local news and case tracking.\nTry “Pothole near bus stand in Nanded”, “Mahur news” or “Issues in Kinwat”.",
+        "mr": "क्षमस्व, CivicResolve फक्त नागरी समस्या, परिसराची स्थिती, स्थानिक बातम्या आणि तक्रारींची प्रगती याबाबत मदत करू शकते.\nअसे विचारा – “नांदेडमध्ये बसस्थानकाजवळ खड्डा आहे”, “महूरच्या बातम्या” किंवा “किनवटमधील लोकांच्या तक्रारी”.",
+        "hi": "क्षमा करें, CivicResolve केवल नागरिक समस्याओं, इलाके की स्थिति, स्थानीय समाचार और शिकायतों की प्रगति के बारे में मदद कर सकता है।\nऐसे पूछें – “नांदेड में बस अड्डे के पास गड्ढा है”, “महूर के समाचार” या “किनवट में लोगों की शिकायतें”।",
+    },
     "help_menu": {
         "en": 'I can help with 4 things:\n• Local news & updates — e.g. "Mahur news"\n• Issues reported by people — e.g. "Issues in Nanded"\n• Area status — e.g. "Kinwat status"\n• Report a problem — describe the issue, or upload a photo / drop a pin.',
         "mr": 'मी ४ गोष्टींमध्ये मदत करू शकतो:\n• स्थानिक बातम्या व अद्यतने — उदा. "महूर बातम्या"\n• लोकांनी नोंदवलेल्या समस्या — उदा. "नांदेड लोकांच्या तक्रारी"\n• परिसर स्थिती — उदा. "किनवट स्थिती"\n• तक्रार नोंदवा — समस्या लिहा, किंवा फोटो अपलोड करा / पिन ठेवा.',
